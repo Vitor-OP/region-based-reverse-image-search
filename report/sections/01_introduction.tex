@@ -1,0 +1,27 @@
+\section{Introduction}
+\label{sec:intro}
+
+Reverse image search answers the question \emph{``which images in my database depict the same thing as this query image?''}. In the luxury-fashion industry this question has a direct economic application: counterfeit screening. A brand protection team receives thousands of marketplace listings daily and must decide, for each, whether it contains a protected design element — a logo, a monogram print, a signature buckle. The signal is almost never a whole-image match: the listing photograph is a consumer-grade shot of a shoe or a bag under arbitrary lighting, and the protected element occupies a \emph{sub-region} of the image.
+
+The supervising company for this project (collaboration on standby at the time of writing) therefore framed the task as \textbf{region-based reverse image search}: given a query image or an image crop, retrieve database images that contain the same object or object \emph{part}, from a large, purely 2D database that receives new images every day, without ever retraining the underlying models. (The industrial collaboration is on standby at the time of writing; the task statement above is fixed by the project brief.) The supervisor additionally asked for a state-of-the-art study focusing on MASt3R-SfM~\citep{leroy2024mast3r} and alternatives, followed — if warranted — by a proof of concept implementing an original improvement.
+
+\subsection{Contributions}
+
+This report makes the following contributions, in the order prescribed by the project brief:
+
+\begin{enumerate}
+  \item \textbf{A constraint-driven state-of-the-art study} (\autoref{sec:sota}). We formalize the difference between \emph{pair matching} and \emph{retrieval}, and analyze MASt3R-SfM and the other candidate method families against the five hard constraints of \autoref{sec:problem}. The study is backed by published numbers and a small local MASt3R run (\autoref{sec:mast3r-local}).
+  \item \textbf{An engineered, fully incremental baseline} (\autoref{sec:method}): Selective Search proposals + frozen ResNet-50 descriptors + FAISS indexing + max-aggregation, evaluated with the revisited Oxford/Paris protocol~\citep{radenovic2018revisited} on ROxford5k/RParis6k plus a documented 10k-distractor subsample of R1M.
+  \item \textbf{A proof of concept on exactly one improvement axis} (\autoref{sec:improvement}): a hubness-corrected (CSLS-style) partial-match score aggregation, compared against the baseline and two negative-result variants under the identical protocol (\autoref{sec:results}).
+  \item \textbf{Operational evidence}: a 30-day incremental-addition simulation, an ANN-index ablation with honest negative results for LSH, and a rebuild-vs-incremental cost comparison (\autoref{sec:incremental-results}).
+  \item \textbf{A reproducibility package}: the companion repository contains pinned dependencies, seeded experiments, and one script per table and figure in this report (\autoref{app:repro}); it also ships an interactive Gradio demo in which a user drags a rectangular region on any image and obtains the three rankings side by side.
+\end{enumerate}
+
+\subsection{Scope decisions}
+
+Two decisions shape the whole report and are justified in detail in \autoref{sec:setup}:
+
+\begin{itemize}
+  \item \emph{MASt3R-SfM is studied, not adopted.} It is an excellent two-view geometric verifier but violates three of the five constraints as a retrieval architecture (\autoref{sec:mast3r-constraints}). We instead recommend it as an optional offline re-ranker on top of our candidate generator (\autoref{sec:mast3r-integration}).
+  \item \emph{The quantitative evaluation uses the revisited landmarks benchmark, not a fashion dataset.} DeepFashion2~\citep{ge2019deepfashion2}, the natural domain dataset, is distributed behind a form-and-password gate and could not be obtained programmatically; Fashionpedia~\citep{jia2020fashionpedia} has no cross-image identity ground truth and cannot define a retrieval protocol. The mechanism we evaluate is domain-generic, and the domain-transfer limitation is stated explicitly as required by the brief (\autoref{sec:limits}).
+\end{itemize}

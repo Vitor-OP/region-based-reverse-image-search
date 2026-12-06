@@ -1,0 +1,74 @@
+\section{State of the art}
+\label{sec:sota}
+
+This chapter is the argued analysis requested by the supervisor: for each method family, what it does well, what it costs, and how it fits the five constraints. The companion document \texttt{docs/sota\_study.md} in the repository contains the extended version.
+
+\subsection{MASt3R-SfM}
+\label{sec:mast3r}
+
+\subsubsection{What it is}
+
+MASt3R~\citep{leroy2024mast3r} augments the DUSt3R pointmap-regression architecture~\citep{wang2024dust3r} with a dense local-feature head trained with an explicit matching loss, and a fast reciprocal matching scheme that mitigates the quadratic cost of dense matching. MASt3R-\emph{SfM} is the structure-from-motion reconstruction pipeline built on those pairwise matches. Its published results are excellent: in map-free localization it reports $+30$ points of absolute VCRE AUC over the previous best ($>93\%$ AUC), i.e.\ state-of-the-art robustness under extreme viewpoint and illumination change. The published per-pair cost is $\sim$198\,ms on a high-end GPU, which Speedy-MASt3R~\citep{speedy2025mast3r} optimizes to $\sim$91\,ms.
+
+\subsubsection{Constraint-by-constraint analysis}
+\label{sec:mast3r-constraints}
+
+\begin{table}[t]
+\centering
+\caption{MASt3R-SfM against the five hard constraints.}
+\label{tab:mast3r-constraints}
+\begin{tabular}{@{}lp{9.2cm}l@{}}
+\toprule
+Constraint & Analysis & Verdict \\
+\midrule
+C1 & A pair matcher by design; no native notion of ``this region of the query is the match target''. A crop can be fed as one view, but every query crop must still be matched against a candidate set, so region-level recall requires a candidate generator anyway. & partial \\
+C2 & Predicts 3D pointmaps and is trained on multi-view 3D data; its advantage is cross-view 3D consistency. With single 2D photos and no multi-view redundancy, the 3D predictions cannot be validated per-pair. & weak \\
+C3 & No incremental index exists: retrieval-time use costs $O(N)$ pair forwards per query, and the SfM pipeline is a batch reconstruction, incompatible with streaming ingest. & weak \\
+C4 & Inference-only use is possible; published backbones are frozen. & fit \\
+C5 & $\geq 198$\,ms/pair on a top-tier GPU ($\sim$0.6--0.7\,s on our hardware, \autoref{sec:mast3r-local}) $\times$ thousands of candidates per query. & weak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\autoref{tab:mast3r-constraints} summarizes the analysis. Three further points matter. First, the architecture-level conclusion: MASt3R is the best-in-class \emph{pair verifier}, not a retrieval system. Second, the licensing point, decisive for the industrial use case: MASt3R weights are released under \emph{CC BY-NC-SA 4.0} (non-commercial); a counterfeit-screening product cannot ship them without a separate license. Third, the failure mode is not quality but \emph{composability} — the method does not define an index, and adding one (e.g.\ its intermediate matchability features) would itself be a research project outside this project's scope.
+
+\subsubsection{Small local run}
+\label{sec:mast3r-local}
+
+Per the project brief (``use published numbers plus a small local run on a subset if feasible''), we ran MASt3R ViT-Large (512\,px, fp32, without the CUDA-compiled RoPE2D kernel) on the project GPU (RTX 5060 Laptop, 8\,GB) over 10 revisited queries: 10 true-positive pairs and 10 random-distractor pairs. \autoref{tab:mast3r-local} summarizes the run; full per-pair data in \texttt{results/tables/T5\_mast3r\_local.csv}.
+
+\begin{table}[t]
+\centering
+\caption{Local MASt3R micro-benchmark (ViT-Large 512px, fp32). High-confidence matches are reciprocal matches with confidence $>1.01$ on a 16-px grid.}
+\label{tab:mast3r-local}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Positive pairs & Distractor pairs \\
+\midrule
+Pair forward time, mean (s) & 0.71 & 0.59 \\
+Pair forward time, median (s) & 0.62 & 0.60 \\
+High-confidence matches, mean & 64.1 (max 120) & \textbf{0} (all 10 pairs) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations. (i) The measured cost is $\sim$3$\times$ the published high-end-GPU figure, consistent with the hardware gap plus the missing CUDA kernel. (ii) The separation is perfect on this sample: every true-positive pair produces high-confidence matches (up to 120) and \emph{every} distractor pair produces exactly zero — confirming the verifier role. (iii) One hard positive pair (\texttt{christ\_church\_000262}) yields only 9 matches (3 high-confidence), a reminder that verification is not free of failure modes under viewpoint change. For scale: a MASt3R scan of the full 15k-image database for one query would take $\sim$2.5--2.9 hours on this GPU, while our retrieval index answers in milliseconds (\autoref{sec:results-ann}).
+
+\subsection{Other method families}
+
+\paragraph{GIM3D / grounding image matching in 3D~\citep{shen2024gim}.}
+Same profile as MASt3R: excellent with multi-view/3D data, 3D-dependent and expensive at scale; rejected on the same grounds (C2/C3/C5). Its lasting contribution for us is the \emph{filter $\rightarrow$ expand $\rightarrow$ verify} paradigm, which is exactly how a heavyweight verifier can be composed with a scalable index without breaking C5.
+
+\paragraph{Learned global descriptors (GeM, DELF/DELG, R101-DELG).}
+GeM~\citep{gordo2017gem} and its descendants, up to R101-DELG~\citep{revaud2019delg}, dominate whole-image retrieval benchmarks. Two caveats for our problem. First, the published numbers come from models \emph{fine-tuned} on landmark data~\citep{radenovic2018finetuning} — unavailable to us under C4; frozen ImageNet CNNs score far lower, which is why our absolute numbers must not be compared with that literature's. Second and more fundamental, a whole-image descriptor cannot answer crop queries of \emph{arbitrary} sub-regions (C1); our whole-image ablation (\autoref{sec:results-main}) makes the loss quantitative.
+
+\paragraph{Regional pooling without proposals (R-MAC, CroW).}
+R-MAC~\citep{tolias2016rmac} and CroW~\citep{kalantidis2016crow} aggregate convolutional feature maps into several region descriptors per image — the no-proposals cousin of our baseline, with the same constraint profile (C1--C5 satisfied). We chose Selective Search + frozen CNN crops for its cleaner implementation surface and explicit, inspectable region boxes (which the interactive demo relies on); a pooling-based comparison is legitimate future work.
+
+\paragraph{ANN indexes.}
+Random-hyperplane LSH~\citep{indyk1998lsh} (the brief's recommended baseline), graph-based HNSW~\citep{malkov2018hnsw}, and exact Flat search are all incremental and retraining-free; they form the indexability layer of the architecture. Their measured quality/latency trade-off at our scale is the subject of \autoref{sec:results-ann}.
+
+\subsection{The baseline that emerges}
+\label{sec:sota-baseline}
+
+The literature converges on a baseline that satisfies all five constraints by construction — pretrained 2D descriptors, region proposals, LSH/ANN indexing, incremental adds — and that is what we implement (\autoref{sec:method}). The state-of-the-art study also identifies where an original contribution is most likely: not in the descriptor (any change there drifts toward retraining), but in the \emph{aggregation of partial-match scores into an image ranking}, which is where our POC lives (\autoref{sec:improvement}).

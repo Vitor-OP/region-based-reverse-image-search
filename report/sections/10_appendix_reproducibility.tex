@@ -1,0 +1,47 @@
+\section{Reproducibility appendix}
+\label{app:repro}
+
+\subsection*{Repository layout}
+
+\begin{lstlisting}
+PROJECT_CONTEXT.md   project brief (authoritative, unchanged)
+DECISIONS.md          every implementation decision, justified against C1--C5
+docs/sota_study.md    extended state-of-the-art analysis
+src/rris/             library: datasets, regions, features, index, query, eval
+src/scripts/          download_data, build_regions, extract_features,
+                      build_hubness, build_idf, run_baseline,
+                      run_incremental, run_mast3r_micro, run_all.sh,
+                      make_tables, make_figures, demo_app
+results/tables/       T1_benchmark_metrics.csv
+                      T2_medium_protocol_comparison.csv
+                      T3_incremental_cost.csv, T3_incremental_eval.csv
+                      T4_rebuild_vs_incremental.csv
+                      T5_mast3r_local.csv
+results/figures/      F1--F6, one PNG per figure in this report
+results/RUN_MANIFEST.md  maps each table/figure to the runs that produced it
+requirements.txt      fully pinned dependencies
+\end{lstlisting}
+
+\subsection*{Reproducing the results}
+
+\begin{lstlisting}
+pip install -r requirements.txt
+python src/scripts/download_data.py --distractor-chunks 8
+for ds in roxford5k rparis6k; do          # caches, with and without
+  for flag in "" "--distractors"; do      # distractors (as in run_all.sh)
+    python src/scripts/build_regions.py    --dataset $ds $flag
+    python src/scripts/extract_features.py --dataset $ds $flag
+    python src/scripts/build_hubness.py    --dataset $ds $flag
+  done
+  python src/scripts/build_idf.py --dataset $ds --distractors
+done
+bash src/scripts/run_all.sh               # full experiment matrix
+python src/scripts/make_tables.py          # regenerates T1--T5
+python src/scripts/make_figures.py        # regenerates F1--F6
+\end{lstlisting}
+
+All randomness is seeded (proposal selection, anchor sampling, incremental splits). Feature extraction is sharded and resumable; the incremental simulation and rebuild comparison restart safely. This report was generated with the dependency versions pinned in \texttt{requirements.txt}, notably PyTorch 2.11.0+cu128 (Blackwell GPU), FAISS-CUDA 1.16, torchvision 0.26.
+
+\subsection*{Interactive demo}
+
+The repository ships a Gradio web application (\texttt{demo\_app.py}) that exposes the POC as an interactive tool: the user loads a database image or uploads any photo, \emph{click-drags a rectangular region} directly over the picture (a single selection; a new drag replaces it), and the app runs the region search live, displaying three rankings side by side — the CSLS improvement, the max baseline, and the whole-image ablation — with the query crop preview and measured search time. The demo requires only the prebuilt caches; it starts in $\sim$8\,s and answers a region query in $\sim$270\,ms.

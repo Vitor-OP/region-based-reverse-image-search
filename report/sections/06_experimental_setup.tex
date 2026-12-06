@@ -1,0 +1,30 @@
+\section{Experimental setup}
+\label{sec:setup}
+
+\subsection{Datasets and subsampling (documented)}
+\label{sec:datasets}
+
+\paragraph{Method benchmark.} ROxford5k and RParis6k with the revisited protocol~\citep{radenovic2018revisited}: 4{,}993 and 6{,}322 database images respectively (queries removed per protocol), 70 region-crop queries each, official Easy/Medium/Hard ground truth.
+
+\paragraph{Distractors.} The revisited companion set R1M (1M distractors) is the standard scale test but exceeds this environment's budget (18\,GB+ download, throttled link, 15\,GB RAM workstation). We downloaded revisitop1m chunks 1--8 (24{,}099 images actually contained in them) and used the \emph{first 10{,}000 entries of the lexicographically sorted extracted file listing} (\texttt{subset10k.txt}) — a deterministic, documented subsample. Full-scale behavior is additionally characterized by the incremental simulation and the ANN ablation. Final databases: 14{,}993 (ROxford+dist, 464{,}733 region descriptors) and 16{,}322 (RParis+dist, 505{,}978). In \autoref{tab:ann} the two distractor databases are abbreviated ROx-dist and RPar-dist.
+
+\paragraph{Domain datasets: why not DeepFashion2.} The brief's domain choice, DeepFashion2~\citep{ge2019deepfashion2}, is distributed through a Google-Drive folder gated behind a web form and a password-protected zip; programmatic download is impossible, and manual download was not available in this environment. Fashionpedia~\citep{jia2020fashionpedia} is public but has \emph{no cross-image identity links} — it is a detection/segmentation dataset, so retrieval ground truth (``which other images contain the same garment?'') cannot be defined from it. Consequently the revisited benchmark carries the full quantitative evaluation, and the domain-transfer limitation (public landmark photos $\neq$ counterfeit fashion data) is stated here as the brief requires (\autoref{sec:limits}). The pipeline is dataset-agnostic: any image collection with per-region boxes integrates at the \texttt{Dataset}/\texttt{RegionStore} interface, so DeepFashion2's \texttt{pair\_id} protocol can be dropped in if the dataset is manually obtained.
+
+\subsection{Configurations compared}
+\label{sec:configs}
+
+Every table in \autoref{sec:results} compares configurations that differ in \emph{one} factor only — the same region store, features, queries, and metrics throughout:
+\begin{itemize}
+  \item \emph{Aggregation}: baseline max, CSLS ($\lambda=0.5$), IDF ($\beta=0.5$), support ($m=2$);
+  \item \emph{Index}: exact Flat, HNSW, LSH (128/512/1024-bit);
+  \item \emph{Ablation}: whole-image descriptors only (no region proposals);
+  \item \emph{Incremental}: the 30-day simulation of \autoref{sec:incremental-results}.
+\end{itemize}
+
+\subsection{Hardware and reproducibility}
+
+All experiments ran on a single workstation: 16-core CPU, 15\,GB RAM, RTX 5060 Laptop GPU (8\,GB, Blackwell). Every result is seeded and regenerable: dependencies are pinned in \texttt{requirements.txt}; every table and figure has a script (\texttt{make\_tables.py}, \texttt{make\_figures.py}); the full experiment matrix is one command (\texttt{run\_all.sh}); and \texttt{results/RUN\_MANIFEST.md} maps each table to the runs that produced it. Region-level features and proposals are computed once offline into caches; per-image ingest cost (Selective Search + features) is reported separately from the simulation so daily ingest cost is fully characterized.
+
+\subsection{Tuning/test separation}
+
+$\lambda$ was tuned only on the first 35 queries of both datasets (\autoref{sec:tuning}); all reported numbers use the full 70-query sets and frozen hyperparameters. The IDF $\beta$ was tuned on the ROxford tuning split only. Exploratory runs (tuning, vertical slice) are excluded from the report tables and kept separately under \texttt{results/runs/}.

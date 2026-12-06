@@ -1,0 +1,59 @@
+\section{Method: the engineered baseline}
+\label{sec:method}
+
+The baseline implements the architecture recommended by the state-of-the-art study, with every component frozen and incremental. This chapter describes each stage and its design rationale against the constraints; \autoref{sec:improvement} then presents the improvement built on top.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{F5_qualitative_retrieval.png}
+\caption{Qualitative retrieval. Each row: a region-crop query (left), its ground-truth positive, and top database matches retrieved by the region index. Region-level matching retrieves the correct building despite the query covering only a facade detail.}
+\label{fig:qualitative}
+\end{figure}
+
+\subsection{Overview}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{2mm}
+Selective Search proposals ($+$ whole image) $\rightarrow$ frozen ResNet-50, 2048-d GAP descriptor per region $\rightarrow$ L2-normalization $\rightarrow$ FAISS index (LSH / HNSW / exact) $\rightarrow$ query: crop descriptor $\rightarrow$ ANN region search $\rightarrow$ per-image score aggregation $\rightarrow$ ranked images $\rightarrow$ revisited metrics (mAP, P@k, recall@k)
+\vspace{2mm}}}
+\end{center}
+
+\autoref{fig:qualitative} previews the behavior this pipeline produces: a facade-detail crop retrieves the correct landmark through region-level matching.
+
+\subsection{Region proposals: Selective Search}
+\label{sec:ss}
+
+We use Selective Search~\citep{uijlings2013selective} in quality mode, as prescribed by the brief, with a deliberately simple, deterministic configuration: images resized to maximum side 400\,px; proposals filtered to $[1\%,95\%]$ of image area; deduplication at IoU $\geq 0.7$; capped at 30 proposals per image in SS canonical order; plus always the full-image box. Mask R-CNN or ViT-based proposals are the documented upgrade path (\texttt{DECISIONS.md}), but were out of budget and would add a trained component without addressing the project's actual question; SS keeps the pipeline training-free end to end (C4) and fast enough to run over every database image including distractors (C5). Applying the same proposal treatment to positives and distractors avoids introducing an artificial asymmetry (C1).
+
+\subsection{Descriptor: frozen ResNet-50}
+\label{sec:descriptor}
+
+Each region crop is resized to $224\times224$ (aspect ratio ignored — the simplest deterministic preprocessing at this descriptor class; alternatives such as letterboxing would add a tuning axis unrelated to the project question), ImageNet-normalized, and passed through a frozen ResNet-50~\citep{he2016resnet} with the torchvision \texttt{IMAGENET1K\_V2} weight revision~\citep{deng2009imagenet}; the 2048-d global average-pooled vector is L2-normalized so that inner product equals cosine similarity. The model is frozen and in eval mode ($\texttt{requires\_grad}(False)$) — nothing is ever trained (C4). ResNet-50 was chosen over VGG (both listed as equivalent candidates in the brief) as the stronger ImageNet baseline at equal cost and a smaller descriptor dimension (2048 vs.\ 4096), reducing index memory (C5).
+
+\subsection{Indexing}
+\label{sec:index}
+
+Three FAISS~\citep{johnson2021faiss} indexes are maintained over the region descriptors:
+
+\begin{itemize}
+  \item \textbf{IndexLSH} (random hyperplane, 512-bit default, multiprobe via bit-flip probing) — the brief's recommended baseline; supports incremental \texttt{add} without rebuild (C3, C5);
+  \item \textbf{HNSW} ($M=32$) — the modern graph-ANN comparison point; also incremental;
+  \item \textbf{Flat IP (exact)} — the quality reference for the ANN ablation, and the index used for all quality tables unless stated otherwise.
+\end{itemize}
+
+No index requires training on project data (C4): LSH hyperplanes are random; HNSW's graph is constructed from the descriptors themselves; Flat is exact.
+
+\subsection{Query protocol and baseline aggregation}
+\label{sec:aggregation-baseline}
+
+Queries are the official revisited region crops (bounding boxes from the ground-truth files); the query descriptor is extracted exactly like a database region. The index returns the top region hits; the baseline aggregates them into an \emph{image} score by \textbf{max-aggregation}:
+\begin{equation}
+s_{\max}(I \mid q) \;=\; \max_{r \in \mathcal{R}(I)} \; \cos(\mathbf{x}_q, \mathbf{x}_r).
+\label{eq:max}
+\end{equation}
+The rationale: a partial match is decided by the best-matching region — the standard operator for crop queries. The whole pipeline is therefore: query crop $\rightarrow$ region ANN search $\rightarrow$ per-image max $\rightarrow$ ranked images.
+
+\subsection{Metrics and protocol fidelity}
+\label{sec:metrics}
+
+We evaluate with the revisited protocol~\citep{radenovic2018revisited}: mean average precision over the Easy / Medium / Hard positive sets (junk images ignored), plus mP@1/5/10 and recall@5/10/100 over easy+hard positives. Our evaluation replicates the official \texttt{compute\_ap}/\texttt{compute\_map} logic bit-for-bit (translated to Python), and query images are removed from the database exactly as the protocol requires — verified against the official ground-truth files at load time. Every configuration compared in this report (baseline, aggregation variants, ANN indexes, incremental days) uses this same protocol.

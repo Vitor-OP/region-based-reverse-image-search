@@ -1,0 +1,21 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This project set out to answer two questions in order. First, \emph{is MASt3R-SfM the right architecture} for region-based reverse image search under the project's five constraints? No — but for a precise and useful reason: it is a pair \emph{matcher}, and matching does not compose into retrieval. Measured on our hardware (0.6--0.7\,s per pair, with perfect true-positive/distractor separation on a 20-pair sample), MASt3R is an outstanding verifier with no incremental index, a 3D-trained backbone that cannot be validated on a purely 2D database, and a non-commercial license; we recommend it as an optional offline re-ranker on top of a scalable candidate generator.
+
+Second, \emph{can a fully constraint-compliant pipeline deliver partial matching at production-like operating points?} Yes. The engineered baseline — Selective Search proposals, a frozen ResNet-50 descriptor per region, FAISS indexing, max-aggregation — evaluated on the revisited protocol with 10k distractors per dataset, achieves 29.5 \map{M} on ROxford5k+distractors where a whole-image-only ablation achieves 17.9: region indexing is what carries the partial-match signal. Its ingest is incremental at 0.1--0.2\,s per simulated day, its queries are millisecond-scale, and nothing in it is ever trained.
+
+On top of this baseline, the project's original contribution targets the one axis where a frozen pipeline still has slack: partial-match score aggregation. The proposed CSLS-style region-hubness correction demotes ``match-hub'' regions by an ingest-time, query-independent statistic against a frozen anchor set. It improves ROxford5k+distractors by $+1.9$ \map{M} and $+4.6$ \map{E}, is neutral on RParis6k+distractors, works identically under HNSW, survives a 30-day incremental simulation day by day, and costs nothing at query time. Two alternative aggregations (IDF-weighted, support-mean) were implemented, measured, and honestly rejected.
+
+\subsection{Future work}
+
+\begin{itemize}
+  \item \textbf{Domain evaluation}: obtain DeepFashion2 manually and run its \texttt{pair\_id} retrieval protocol through the unchanged \texttt{Dataset}/\texttt{RegionStore} interface — the highest-value missing experiment.
+  \item \textbf{Proposals}: swap Selective Search for a class-agnostic, training-free proposal generator (e.g.\ saliency-based) to reduce per-image region counts at equal recall.
+  \item \textbf{Verifier integration}: implement the filter$\rightarrow$verify pipeline end to end and measure the precision/latency Pareto of MASt3R re-ranking at $K \in \{5, 10, 25\}$ candidates.
+  \item \textbf{Scale}: repeat the incremental simulation with the full R1M distractor set and a memory-mapped index to validate the ingest-cost trend at the protocol's intended scale.
+\end{itemize}
+
+\medskip
+
+The companion repository (\texttt{README.md}) documents setup, dataset preparation, indexing, querying, evaluation, the full experiment matrix, and the interactive drag-a-region demo; every number in this report is regenerable by a script.

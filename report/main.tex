@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Region-Based Reverse Image Search — Master's project report
+% ENSTA Paris — defense: 18 December 2026
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ------------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\graphicspath{{figures/}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  columns=fullflexible
+}
+
+% Convenience macros
+\newcommand{\roxd}{ROxford5k+10k}
+\newcommand{\rpard}{RParis6k+10k}
+\newcommand{\map}[1]{\textsc{mAP}$\!_{\textsc{#1}}$}
+
+\title{\textbf{Region-Based Reverse Image Search with Incremental Indexing}\\
+\large A state-of-the-art study of MASt3R-SfM and a frozen-descriptor\\ proof of concept with hubness-corrected score aggregation}
+
+\author{Vitor Odorissio Pereira\\
+\small ENSTA Paris — Master's project\\
+\small Supervisor: Prof.\ Philippe Xu}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\tableofcontents
+
+\input{sections/01_introduction}
+\input{sections/02_problem}
+\input{sections/03_related_work}
+\input{sections/04_method}
+\input{sections/05_improvement}
+\input{sections/06_experimental_setup}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/09_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/10_appendix_reproducibility}
+
+\end{document}

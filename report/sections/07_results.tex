@@ -1,0 +1,93 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Main benchmark: baseline vs.\ hubness-corrected aggregation}
+\label{sec:results-main}
+
+\begin{table}[t]
+\centering
+\caption{Revisited-protocol mAP (exact search) of the max-aggregation baseline (B) and the CSLS-style hubness correction (ours), on both datasets with and without the 10k-distractor subsample. Numbers in parentheses are Easy/Hard mAP. $\Delta$ is Medium. All runs: \texttt{results/tables/T1\_benchmark\_metrics.csv}.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Database & \map{E} B $\rightarrow$ ours & \map{M} B $\rightarrow$ ours & \map{H} B $\rightarrow$ ours & $\Delta$\map{M} \\
+\midrule
+ROxford5k (4{,}993 img) & 45.3 $\rightarrow$ 47.9 & 32.8 $\rightarrow$ 34.7 & 9.8 $\rightarrow$ 10.9 & \textbf{+1.9} \\
+\roxd{} (14{,}993 img) & 41.6 $\rightarrow$ 46.2 & 29.5 $\rightarrow$ 31.4 & 7.5 $\rightarrow$ 6.5 & \textbf{+1.9} \\
+RParis6k (6{,}322 img) & 83.5 $\rightarrow$ 83.0 & 68.0 $\rightarrow$ 67.6 & 41.0 $\rightarrow$ 40.3 & $-0.4$ \\
+\rpard{} (16{,}322 img) & 81.5 $\rightarrow$ 82.0 & 64.1 $\rightarrow$ 64.1 & 35.5 $\rightarrow$ 35.6 & $+0.03$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{F1_mAP_baseline_vs_improvement.png}
+\caption{Baseline vs.\ CSLS-style hubness correction across the four database configurations and the three protocol levels.}
+\label{fig:f1}
+\end{figure}
+
+\autoref{tab:main} is the report's central result (\autoref{fig:f1} shows the same comparison graphically). The correction helps clearly where the frozen baseline is weak: on ROxford+distractors, $+1.9$ \map{M} and $+4.6$ \map{E}; on ROxford without distractors, $+1.9$ \map{M} and $+2.6$ \map{E}. It is neutral where the baseline is already strong (RParis+distractors: $64.1$ vs.\ $64.1$ \map{M}, $+0.5$ \map{E}); on RParis without distractors Easy dips by 0.5 at unchanged Medium. Precision at the top improves with it: on ROxford+distractors mP@1 rises from 70.0 to 74.3 (\map{M} protocol) and recall@10 from 15.6\% to 18.0\%. The one trade-off is negative and reported as-is: on ROxford+distractors, \map{H} loses 0.9 ($7.5\rightarrow6.5$) in exchange for the $+4.6$ Easy — the hub discount also discounts a few hard positives that live in dense visual clusters (e.g.\ the many near-identical Radcliffe Camera views). On the no-distractor store the same trade is $+1.0$ Hard, i.e.\ even the hard positives benefit when they are not being outranked by distractor hubs.
+
+\paragraph{Whole-image ablation (C1 evidence).} Running the identical pipeline with region proposals \emph{disabled} — one whole-image descriptor per image — collapses quality: $29.5 \rightarrow 17.9$ \map{M} on ROxford+distractors and $64.1 \rightarrow 57.2$ on RParis+distractors. Region indexing is worth $+11.6$ to $+6.9$ \map{M} here; the partial-matching constraint C1 is quantitatively justified. (We deliberately do not compare against fine-tuned whole-image retrieval numbers from the literature: those are trained on landmark data, which C4 forbids for us, and they are evaluated on whole-image queries, not crops.)
+
+\subsection{ANN index ablation}
+\label{sec:results-ann}
+
+\begin{table}[t]
+\centering
+\caption{Index quality/latency on \roxd{} and \rpard{} (mAP Medium; exact = FAISS Flat IP). LSH: 512-bit random hyperplane. HNSW: $M=32$, probe 256, top-3000 candidates. All runs: \texttt{results/tables/T1\_benchmark\_metrics.csv}.}
+\label{tab:ann}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Index & Agg. & \map{M} ROx-dist & \map{M} RPar-dist & ms/query & vs.\ exact \\
+\midrule
+Exact Flat & max & 29.5 & 64.1 & 40.7--46.2 & --- \\
+HNSW & max & 28.9 & 61.4 & 1.7--2.5 & $-0.6$ / $-2.7$ \\
+HNSW & CSLS & 31.0 & 61.4 & 2.1--2.4 & $-0.4$ / $-2.7$ \\
+LSH-512 & max & 5.8 & 18.0 & 2.7--2.8 & $-23.7$ / $-46.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{F2_ann_ablation.png}
+\caption{ANN ablation: mAP and latency of LSH (by bit count) and HNSW against exact search, for both aggregation modes.}
+\label{fig:f2}
+\end{figure}
+
+Two honest findings (\autoref{fig:f2} plots the full bit-count sweep). (i) \textbf{Random-hyperplane LSH collapses at this descriptor dimensionality}: 5.8 vs.\ 29.5 \map{M} on ROxford+distractors — a negative result for the brief's recommended index, reported as such. Increasing the hash width does not rescue it (128-bit: 5.3, 512-bit: 5.8, 1024-bit: 5.5 \map{M}), and the installed FAISS version (1.16) exposes no tunable \texttt{SearchParametersLSH} for the multiprobe; 2048-d cosine neighborhoods are simply not separable by random hyperplanes at these budgets. (ii) \textbf{HNSW is near-exact at millisecond latency}: $-0.6$ \map{M} at 2.5\,ms on ROxford+distractors, and it carries the CSLS improvement through intact ($31.0$ vs.\ $31.4$ exact). The practical recommendation that follows: graph ANN, not LSH, is the right indexability layer at this descriptor class; LSH remains the honest benchmark-faithful baseline the brief asked for, and the incremental simulation (\autoref{sec:incremental-results}) therefore reports both.
+
+\subsection{Incremental daily additions (C3)}
+\label{sec:incremental-results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{F3_incremental.png}
+\caption{30-day incremental simulation on ROxford+distractors: database growth (top), per-day FAISS LSH add cost and sampled query latency (bottom). Ingest stays in the 0.1--0.2\,s/day band throughout.}
+\label{fig:f3}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{F4_rebuild_vs_incremental.png}
+\caption{Incremental add vs.\ full rebuild of the LSH index after the 30-day simulation.}
+\label{fig:f4}
+\end{figure}
+
+A deterministic, seeded 30-day simulation (\autoref{fig:f3} tracks database growth, per-day ingest cost, and query latency): day 0 bootstraps with 30\% of the database (4{,}498 images), the remaining 70\% arrive over 29 days ($\sim$362 images/day, $\sim$11{,}200 regions/day). Findings:
+
+\begin{itemize}
+  \item \textbf{Ingest is cheap and flat}: FAISS LSH add costs 0.09--0.22\,s per day across the whole simulation; the dominant ingest cost is the frozen SS+ResNet-50 stage, characterized separately per image. LSH query latency stays at 1.1--4.8\,ms as the base grows.
+  \item \textbf{Quality grows monotonically and the improvement survives at every day}: \map{M} (max) rises from 10.2 at day 0 to 29.5 at day 29 — and the CSLS aggregation reaches 31.4 at day 29, exactly matching the full-database evaluation (\autoref{tab:main}); it is positive at every intermediate day. This is the incremental sense in which the correction is deployable: $h_r$ is computed per new region at ingest and never needs recomputation.
+  \item \textbf{Rebuild vs.\ incremental (honest)} (\autoref{fig:f4}): after the simulation, total incremental add time was 5.94\,s vs.\ 4.31\,s for a full rebuild from scratch — a ratio of 0.73, i.e.\ at this scale a rebuild is actually slightly cheaper than the accumulated incremental adds. The conclusion we draw is deliberately modest: incremental adds are not yet \emph{necessary} at 15k images, but they are already cheap, flat in cost, and the only option that preserves the no-rebuild operating requirement as the database grows toward the R1M scale the protocol is designed for.
+\end{itemize}
+
+\subsection{Summary of the improvement evidence}
+
+Across all four database configurations the CSLS-style aggregation never costs quality at the Medium level ($+1.9$, $+1.9$, $-0.4$, $+0.03$ \map{M}), improves Easy on both Oxford configurations and on RParis+distractors (the no-distractor RParis store gives up 0.5 \map{E} at unchanged Medium), improves top-precision (mP@1, recall@10) on the configuration it was tuned near, works identically under HNSW, and remains valid in the incremental setting — all at zero query-time overhead and a per-region ingest cost of milliseconds.

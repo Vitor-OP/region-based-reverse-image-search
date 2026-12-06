@@ -1,0 +1,28 @@
+\section{Problem statement and hard constraints}
+\label{sec:problem}
+
+\subsection{Task definition}
+
+Formally, the system maintains a database $\mathcal{D} = \{I_1, \dots, I_N\}$ of 2D images. Each database image is decomposed into a set of \emph{regions} $\mathcal{R}(I)$ (rectangular crops in this work). Each region $r$ carries a fixed-size descriptor $\mathbf{x}_r \in \mathbb{R}^d$ produced by a \emph{frozen} feature extractor $\phi$. Given a query $q$ — either an image or, more demanding, an arbitrary crop of an image — the system must return a ranking of database images by the likelihood that they contain the query's content, using region-level similarity: an image matches if \emph{some} region of it matches, not necessarily the image as a whole.
+
+The evaluation asks a strictly partial-matching question: for the revisited benchmark, each query is an official region crop (a building facade detail), and ground truth is the set of database images containing the same landmark. A system that only compares whole images is structurally penalized; we quantify this with a whole-image ablation in \autoref{sec:results-main}.
+
+\subsection{Hard constraints}
+\label{sec:constraints}
+
+Every architectural decision in this project is checked against five hard constraints, fixed by the project brief:
+
+\begin{description}[style=nextline]
+  \item[C1 — Partial / region-level matching.] Similarity must be detectable on sub-regions, not only whole images. This rules out purely global descriptors as the sole representation.
+  \item[C2 — 2D image database.] No 3D data (meshes, point clouds, multi-view captures) is available. Methods whose advantage is grounded in 3D consistency cannot validate that advantage here.
+  \item[C3 — Daily additions.] New images enter the index every day. The system must support incremental ingest; a nightly full rebuild is the failure mode to avoid.
+  \item[C4 — No model retraining.] The pipeline must absorb new data — and new deployments of the aggregation logic — without retraining any network.
+  \item[C5 — Computational efficiency.] Low query latency and low ingest cost at scale, on a single workstation.
+\end{description}
+
+These constraints are not exotic; they are the operating conditions of a production counterfeit-screening service. They also, as \autoref{sec:sota} shows, eliminate several otherwise attractive methods.
+
+\subsection{Matching versus retrieval}
+\label{sec:matching-vs-retrieval}
+
+A distinction that structures the entire study: a \emph{matching} method (sparse or dense, 2D or 3D-grounded) computes a similarity signal for one \emph{pair} of images at the cost of a forward pass over that pair. A \emph{retrieval} system must (i) assign an indexable, fixed-size representation to every unit of retrieval, (ii) answer queries in time sub-linear in the number of units, and (iii) ingest new data at cost proportional to the new data alone. Excellent pair-matching does not compose into retrieval: naively matching a query against $N$ database images costs $N$ forward passes \emph{per query}. This asymmetry — not any weakness of the matching methods themselves — is the reason our architecture is a retrieval index with an optional matching-based verifier at the end (\autoref{sec:mast3r-integration}).

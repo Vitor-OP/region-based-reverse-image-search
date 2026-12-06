@@ -1,0 +1,21 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why the correction works here.} The frozen descriptor was never optimized for retrieval, so its cosine geometry contains strong hub structures — generic texture regions that are near everything. Max-aggregation inherits those hubs; the ingest-time hubness statistic \eqref{eq:hubness} and the CSLS-style discount \eqref{eq:csls} buy back the margin between hub hits and true-positive hits at exactly the stage (aggregation) where it is cheapest to intervene: no index change, no query change, no training, ingest-time-only statistics. This is also why the improvement is complementary to, not in competition with, descriptor learning: a fine-tuned descriptor (forbidden by C4 here) would reduce hubness \emph{implicitly}, while our correction addresses it \emph{explicitly} and reversibly.
+
+\paragraph{Why IDF failed and what it teaches.} The rarity-weighted variant failed on ROxford because the benchmark's true positives are themselves common regions — a rarity prior is the wrong shape of prior there — yet helped on RParis+distractors (64.1 $\rightarrow$ 65.9 \map{M}). The interesting reading: the best aggregation prior is \emph{domain-dependent}, and hubness (a smooth, per-region quantity) transfers better than document-frequency (a discrete, per-cluster quantity) across the two datasets we test. A deployment on fashion data should re-tune $\lambda$ on a small labeled split of its own data — a bookkeeping operation, not a training one.
+
+\paragraph{On the strictest reading of C4.} ``No retraining'' is satisfied here by construction, since $A$ is a sampled anchor set and $h_r$ a nearest-neighbor statistic. Even a stricter reading — no statistics derived from data at all — is satisfiable by defining the anchor set from the LSH hyperplane hashes themselves; we did not need this fallback, but the option documents that the improvement is not a covert learned model.
+
+\paragraph{Where MASt3R fits.}
+\label{sec:mast3r-integration}
+Our measured numbers make the composition concrete: the region index answers a crop query against 465k regions in 2.5\,ms (HNSW) to 41\,ms (exact scan), while MASt3R verifies a \emph{single} candidate pair in 0.6--0.7\,s on this GPU — verifying one pair costs $15$--$280\times$ an entire indexed query. The recommended production architecture is therefore \emph{filter $\rightarrow$ verify}: the scalable region index produces a shortlist, and a MASt3R-class verifier optionally re-ranks the top-$K$ candidates offline, at a bounded, predictable cost of $\sim$0.7\,s $\times\,K$ per case file — appropriate for precision-critical decisions (e.g.\ a legal takedown request), never on the interactive query path. This integrates the supervisor's method of interest into the final design rather than discarding it. The CC BY-NC-SA 4.0 license of the MASt3R weights remains a deployment blocker for commercial use, independent of any technical choice.
+
+\paragraph{Limitations.}
+\label{sec:limits}
+\begin{itemize}
+  \item \textbf{Domain transfer}: the quantitative evaluation uses landmark benchmarks; public fashion datasets either could not be obtained (DeepFashion2, form-gated) or cannot define retrieval ground truth (Fashionpedia). The mechanism is domain-generic, but the counterfeit-detection claim is a transfer hypothesis, not a measured result.
+  \item \textbf{Descriptor ceiling}: frozen ImageNet features bound absolute mAP far below fine-tuned retrieval systems; that is a deliberate consequence of C4, and the correct comparison here is always within-protocol, against our own baseline.
+  \item \textbf{Scale}: the distractor subsample is 10k of 1M images; ingest-cost trends are characterized by the 30-day simulation, but R1M-scale memory behavior is extrapolated, not measured (back-of-envelope: at $\sim$31 regions/image, 1M images amount to $\sim$250\,GB of float32 descriptors before index overhead).
+  \item \textbf{LSH multiprobe}: the installed FAISS exposes no tunable LSH search parameters; a native multiprobe implementation might soften (not reverse, at these gaps) the negative LSH result.
+\end{itemize}

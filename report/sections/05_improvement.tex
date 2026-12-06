@@ -1,0 +1,57 @@
+\section{Proof of concept: hubness-corrected score aggregation}
+\label{sec:improvement}
+
+The state-of-the-art study (\autoref{sec:sota-baseline}) locates the room for an original, constraint-respecting contribution not in the descriptor (frozen by C4) but in \emph{how region-level hits are aggregated into an image ranking}. This chapter presents that improvement, plus the two negative-result variants we implemented and report for completeness — all compared under the identical protocol.
+
+\subsection{The failure mode of max-aggregation: region hubs}
+\label{sec:hubness}
+
+With a frozen generic descriptor (ImageNet ResNet-50), whole families of regions are \emph{match hubs}: pavement, sky, generic facades, repetitive decorations. They are cosine-close to many queries — that is the classical hubness phenomenon of high-dimensional spaces~\citep{radovanovic2010hubs} — and they crowd the top of the ranking, typically with tiny margins over the true-positive regions (observed empirically: 0.86 vs.\ 0.88 cosine). Max-aggregation \eqref{eq:max} is defenseless against this: one hub region in an irrelevant image can outscore the best true-positive region of the correct image.
+
+The analogous problem in cross-lingual word embedding alignment is solved by CSLS~\citep{conneau2018csls}: the similarity to each neighbor is discounted by the neighbor's average similarity to its own neighborhood, which penalizes points that are close to everything.
+
+\subsection{CSLS-style region-hubness correction}
+
+We apply the same idea at the region level. Each database region $r$ receives a query-independent \emph{hubness score}:
+\begin{equation}
+h_r \;=\; \frac{1}{K} \sum_{a \,\in\, \mathrm{topK}_{A}(r)} \cos(\mathbf{x}_r, \mathbf{x}_a),
+\label{eq:hubness}
+\end{equation}
+where $A$ is a \textbf{frozen anchor set} of 8192 region descriptors sampled deterministically (seeded) from the bootstrap-day regions, and $K=10$. The corrected image score is
+\begin{equation}
+s_{\text{CSLS}}(I \mid q) \;=\; \max_{r \in \mathcal{R}(I)} \; \bigl[\, \cos(\mathbf{x}_q, \mathbf{x}_r) \;-\; \lambda \, h_r \,\bigr],
+\label{eq:csls}
+\end{equation}
+with $\lambda = 0.5$ fixed by tuning (below). Intuition: $h_r$ is a continuous, query-independent measure of a region's promiscuity; subtracting $\lambda h_r$ restores the margin that true-positive regions lose to hubs, in exactly the way IDF restores it for rare terms in text search — but calibrated per region rather than per cluster-count, which (as \autoref{sec:negative-results} shows) is what makes the difference.
+
+\subsection{Constraint compliance}
+
+\begin{description}[style=nextline]
+  \item[C1] The correction operates on region scores; the max over regions keeps the partial-match semantics.
+  \item[C2, C4] $A$ and $h_r$ are \emph{bookkeeping statistics} computed from already-extracted, purely 2D frozen features (C2) — exactly like IDF counts in a text engine. No model is trained or retrained anywhere (C4); the anchor set is a sample, not a learned codebook. (A stricter no-learning reading is also satisfiable by hashing-based anchors; noted in \autoref{sec:discussion}.)
+  \item[C3] $h_r$ is defined against the \emph{frozen} anchor set, so (i) its semantics never change as the database grows, (ii) it is computed once per new region at ingest time — one $8192\times2048$ dot product per region ($\sim$7\,ms unbatched on our GPU, $\sim$1.5\,ms/region when batched on CPU) — and (iii) existing regions' values are never invalidated.
+  \item[C5] At query time the correction is a per-hit subtraction inside the aggregation loop: index and query cost are unchanged.
+\end{description}
+
+\subsection{Tuning protocol}
+\label{sec:tuning}
+
+Hyperparameters $K=10$ and $|A|=8192$ were fixed a priori. The single tuned parameter, $\lambda$, was selected on \emph{tuning halves} — the first 35 queries (0--34) of \emph{both} datasets — by average mAP gain, and frozen at $\lambda = 0.5$; the remaining 105 queries and the full benchmark were untouched test sets throughout. The tuning curves are shown in \autoref{fig:lambda}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{F6_csls_lambda_tuning.png}
+\caption{$\lambda$ tuning on the held-out tuning halves (first 35 queries of each dataset), by average mAP gain over the max-aggregation baseline. $\lambda = 0.5$ was frozen before evaluation on the full query sets.}
+\label{fig:lambda}
+\end{figure}
+
+\subsection{Negative-result variants}
+\label{sec:negative-results}
+
+Two alternative aggregations were implemented and honestly rejected:
+
+\paragraph{Rarity-weighted max (IDF).}
+$s(I|q) = \max_r \bigl[ \cos(\mathbf{x}_q,\mathbf{x}_r) \cdot \mathrm{idf}(c_r)^\beta \bigr]$ over a frozen 1024-entry k-means codebook (document frequency per image, floored at 3; $\beta$ tuned, best 0.5). On ROxford+distractors it \emph{hurts}: $-3.7$ \map{M} (29.5 $\rightarrow$ 25.8). The diagnosis is instructive: in this benchmark the true-positive regions are themselves \emph{common} building-facade regions, so a rarity prior systematically demotes them. Notably, the same variant is \emph{positive} on RParis+distractors (64.1 $\rightarrow$ 65.9 \map{M}), suggesting the optimal aggregation prior is domain-dependent — documented as an observation, not claimed as the improvement.
+
+\paragraph{Support aggregation.}
+Replace the max by the mean of the image's top-$m$ region matches. For $m \geq 3$ it degrades quickly; for $m=2$ it is within noise of the baseline (28.1 vs.\ 29.5 \map{M} on ROxford+distractors at $2\times$ the latency). Conclusion: pure max is the right operator for crop queries at this descriptor class — which is why our improvement corrects the max instead of replacing it.
