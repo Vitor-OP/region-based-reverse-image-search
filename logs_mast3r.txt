@@ -1,0 +1,44 @@
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+>> loading MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+>> from_pretrained failed (tried to load MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric from huggingface, but failed); constructing manually
+>> state dict: 8 missing, 0 unexpected keys
+/home/patog/mast3r_repo/dust3r/dust3r/inference.py:44: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=bool(use_amp)):
+/home/patog/mast3r_repo/dust3r/dust3r/model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/patog/mast3r_repo/dust3r/dust3r/inference.py:48: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+{'query': 'all_souls_000013', 'pair_type': 'pos_easy', 'db_image': 'oxford_003315', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 1.862, 'n_recip_matches': 60, 'n_high_conf_matches': 45}
+{'query': 'all_souls_000013', 'pair_type': 'neg_distractor', 'db_image': '013/013f2886597995674c321478d8677.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.549, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'ashmolean_000269', 'pair_type': 'pos_easy', 'db_image': 'ashmolean_000303', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.726, 'n_recip_matches': 61, 'n_high_conf_matches': 53}
+{'query': 'ashmolean_000269', 'pair_type': 'neg_distractor', 'db_image': '047/047f23051883488994d8883a7f23.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.676, 'n_recip_matches': 9, 'n_high_conf_matches': 0}
+{'query': 'bodleian_000107', 'pair_type': 'pos_easy', 'db_image': 'oxford_002576', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.65, 'n_recip_matches': 47, 'n_high_conf_matches': 46}
+{'query': 'bodleian_000107', 'pair_type': 'neg_distractor', 'db_image': '101/1018432758ee2c6bbbf84e830e4a5f5.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.648, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'christ_church_001020', 'pair_type': 'pos_easy', 'db_image': 'christ_church_000673', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.417, 'n_recip_matches': 64, 'n_high_conf_matches': 41}
+{'query': 'christ_church_001020', 'pair_type': 'neg_distractor', 'db_image': '115/115779505034f0852b8c58b6add7f8aa.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.421, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'hertford_000015', 'pair_type': 'pos_easy', 'db_image': 'jesus_000320', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.571, 'n_recip_matches': 91, 'n_high_conf_matches': 77}
+{'query': 'hertford_000015', 'pair_type': 'neg_distractor', 'db_image': '10c/10c02cecbb5772bcb51b9c33fc4ac9.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.552, 'n_recip_matches': 5, 'n_high_conf_matches': 0}
+{'query': 'keble_000028', 'pair_type': 'pos_easy', 'db_image': 'oxford_002501', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.432, 'n_recip_matches': 89, 'n_high_conf_matches': 80}
+{'query': 'keble_000028', 'pair_type': 'neg_distractor', 'db_image': '06c/06c9ea6e48c2cbb7fc17aa13c844962.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.448, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'pitt_rivers_000119', 'pair_type': 'pos_easy', 'db_image': 'pitt_rivers_000115', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.592, 'n_recip_matches': 148, 'n_high_conf_matches': 120}
+{'query': 'pitt_rivers_000119', 'pair_type': 'neg_distractor', 'db_image': '09c/09c145694d887f6654329aa22b693b8.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.62, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'radcliffe_camera_000095', 'pair_type': 'pos_easy', 'db_image': 'radcliffe_camera_000539', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.649, 'n_recip_matches': 110, 'n_high_conf_matches': 102}
+{'query': 'radcliffe_camera_000095', 'pair_type': 'neg_distractor', 'db_image': '104/104ee273d5e537c5a0e0c6ba2953b766.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.666, 'n_recip_matches': 6, 'n_high_conf_matches': 0}
+{'query': 'christ_church_000262', 'pair_type': 'pos_easy', 'db_image': 'christ_church_000802', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.671, 'n_recip_matches': 9, 'n_high_conf_matches': 3}
+{'query': 'christ_church_000262', 'pair_type': 'neg_distractor', 'db_image': '10a/10a190667273343d5f4646a0cb3adbd7.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.684, 'n_recip_matches': 1, 'n_high_conf_matches': 0}
+{'query': 'radcliffe_camera_000031', 'pair_type': 'pos_easy', 'db_image': 'radcliffe_camera_000377', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.534, 'n_recip_matches': 100, 'n_high_conf_matches': 74}
+{'query': 'radcliffe_camera_000031', 'pair_type': 'neg_distractor', 'db_image': '10d/10deeaa8ec9e48733e83f4dd9aa6cb67.jpg', 'MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric': None, 'pair_seconds': 0.584, 'n_recip_matches': 4, 'n_high_conf_matches': 0}
+/home/patog/super_project/src/scripts/run_mast3r_micro.py:200: Pandas4Warning: The inplace keyword in DataFrame.drop is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.drop(columns=[weights], errors="ignore", inplace=True)
+>> timing summary by pair type (s/pair):
+                 count   mean    std    min    25%    50%    75%    max
+pair_type                                                             
+neg_distractor   10.0  0.585  0.093  0.421  0.550  0.602  0.662  0.684
+pos_easy         10.0  0.710  0.417  0.417  0.543  0.620  0.666  1.862
+>> high-confidence matches by pair type:
+                 count  mean   std  min   25%   50%   75%    max
+pair_type                                                      
+neg_distractor   10.0   0.0   0.0  0.0   0.0   0.0   0.0    0.0
+pos_easy         10.0  64.1  33.6  3.0  45.2  63.5  79.2  120.0
