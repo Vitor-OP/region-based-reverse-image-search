@@ -1,0 +1,34 @@
+# Agent context — local only
+AGENTS.md
+.vibe/
+
+# Data / artifacts — never commit large binaries
+data/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.npy
+*.npz
+datasets/
+weights/
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
