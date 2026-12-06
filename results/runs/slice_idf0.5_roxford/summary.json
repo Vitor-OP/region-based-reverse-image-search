@@ -1,0 +1,32 @@
+{
+  "mAP": {
+    "easy": 41.84,
+    "medium": 31.87,
+    "hard": 10.48
+  },
+  "config": {
+    "dataset": "roxford5k",
+    "data_root": "data",
+    "distractors": false,
+    "results_root": "results/runs",
+    "run_id": "slice_idf0.5_roxford",
+    "index": "flat",
+    "nbits": 512,
+    "probe": null,
+    "hnsw_m": 32,
+    "ann_topk": 500,
+    "aggregation": "idf",
+    "beta": 0.5,
+    "df_floor": 3,
+    "k_codebook": 1024,
+    "whole_image": false,
+    "dump_topk": 0,
+    "query_indices": "all",
+    "protocols": [
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "seed": 13
+  }
+}

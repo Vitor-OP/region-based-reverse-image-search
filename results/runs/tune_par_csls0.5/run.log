@@ -1,0 +1,7 @@
+[15:42:57] run tune_par_csls0.5: dataset=rparis6k db=6322 index=flat aggregation=csls
+[15:43:03] regions: 195978, dim 2048, queries 70
+[15:43:03] computing region hubness on the fly
+[15:43:46] csls: lambda=0.5 k=10 shift mean 0.304
+[15:43:47] exact search+aggregation: 1.7s
+[15:43:47] queries used: 35/70 (0-34)
+[15:43:48] mAP: {'easy': np.float64(92.52), 'medium': np.float64(73.11), 'hard': np.float64(38.89)}

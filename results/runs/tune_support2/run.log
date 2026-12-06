@@ -1,0 +1,5 @@
+[14:59:34] run tune_support2: dataset=roxford5k db=4993 index=flat aggregation=support
+[14:59:38] regions: 154733, dim 2048, queries 70
+[14:59:48] exact search+aggregation: 9.8s
+[14:59:48] queries used: 35/70 (0-34)
+[14:59:48] mAP: {'easy': np.float64(46.08), 'medium': np.float64(30.79), 'hard': np.float64(3.2)}

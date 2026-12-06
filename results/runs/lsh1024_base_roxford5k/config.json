@@ -1,0 +1,30 @@
+{
+  "dataset": "roxford5k",
+  "data_root": "data",
+  "distractors": true,
+  "results_root": "results/runs",
+  "run_id": "lsh1024_base_roxford5k",
+  "index": "lsh",
+  "nbits": 1024,
+  "probe": null,
+  "hnsw_m": 32,
+  "ann_topk": 3000,
+  "aggregation": "max",
+  "beta": 1.0,
+  "support_topk": 2,
+  "csls_lam": 1.0,
+  "csls_k": 10,
+  "csls_probe": 8192,
+  "df_floor": 3,
+  "k_codebook": 1024,
+  "whole_image": false,
+  "dump_topk": 0,
+  "query_indices": "all",
+  "protocols": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "seed": 13,
+  "created_utc": "2026-11-27T17:45:27Z"
+}

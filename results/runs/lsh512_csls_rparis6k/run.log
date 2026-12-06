@@ -1,0 +1,8 @@
+[14:34:38] run lsh512_csls_rparis6k: dataset=rparis6k_dist db=16322 index=lsh aggregation=csls
+[14:34:44] regions: 505978, dim 2048, queries 70
+[14:34:44] loading cached hubness data/cache/rparis6k_dist/hubness.npz
+[14:34:44] csls: lambda=0.5 k=10 shift mean 0.281
+[14:34:49] lsh built: 505978 vecs in 5.1s (faiss add 5.0s)
+[14:34:49] ANN queries: mean 2.65 ms (median 2.58, max 4.71)
+[14:34:49] queries used: 70/70 (all)
+[14:34:49] mAP: {'easy': np.float64(12.1), 'medium': np.float64(17.89), 'hard': np.float64(9.77)}

@@ -1,0 +1,6 @@
+[14:34:51] run hnsw_base_rparis6k: dataset=rparis6k_dist db=16322 index=hnsw aggregation=max
+[14:34:56] regions: 505978, dim 2048, queries 70
+[14:39:56] hnsw built: 505978 vecs in 300.2s (faiss add 300.2s)
+[14:39:57] ANN queries: mean 1.71 ms (median 1.54, max 15.13)
+[14:39:57] queries used: 70/70 (all)
+[14:39:57] mAP: {'easy': np.float64(80.77), 'medium': np.float64(61.37), 'hard': np.float64(32.25)}

@@ -1,0 +1,32 @@
+{
+  "mAP": {
+    "easy": 10.57,
+    "medium": 10.11,
+    "hard": 3.1
+  },
+  "config": {
+    "dataset": "roxford5k",
+    "data_root": "data",
+    "distractors": false,
+    "results_root": "results/runs",
+    "run_id": "slice_lsh512_roxford",
+    "index": "lsh",
+    "nbits": 512,
+    "probe": null,
+    "hnsw_m": 32,
+    "ann_topk": 500,
+    "aggregation": "max",
+    "beta": 1.0,
+    "df_floor": 3,
+    "k_codebook": 1024,
+    "whole_image": false,
+    "dump_topk": 0,
+    "query_indices": "all",
+    "protocols": [
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "seed": 13
+  }
+}

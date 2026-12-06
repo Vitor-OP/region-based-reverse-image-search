@@ -1,0 +1,8 @@
+[14:29:37] run hnsw_csls_roxford5k: dataset=roxford5k_dist db=14993 index=hnsw aggregation=csls
+[14:29:44] regions: 464733, dim 2048, queries 70
+[14:29:44] loading cached hubness data/cache/roxford5k_dist/hubness.npz
+[14:29:44] csls: lambda=0.5 k=10 shift mean 0.280
+[14:34:20] hnsw built: 464733 vecs in 276.4s (faiss add 276.4s)
+[14:34:21] ANN queries: mean 2.41 ms (median 2.45, max 3.90)
+[14:34:21] queries used: 70/70 (all)
+[14:34:21] mAP: {'easy': np.float64(45.97), 'medium': np.float64(31.02), 'hard': np.float64(6.31)}

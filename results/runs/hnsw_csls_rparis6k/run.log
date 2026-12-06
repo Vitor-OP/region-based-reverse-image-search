@@ -1,0 +1,8 @@
+[14:40:01] run hnsw_csls_rparis6k: dataset=rparis6k_dist db=16322 index=hnsw aggregation=csls
+[14:40:08] regions: 505978, dim 2048, queries 70
+[14:40:08] loading cached hubness data/cache/rparis6k_dist/hubness.npz
+[14:40:08] csls: lambda=0.5 k=10 shift mean 0.281
+[14:45:09] hnsw built: 505978 vecs in 300.3s (faiss add 300.3s)
+[14:45:09] ANN queries: mean 2.13 ms (median 1.70, max 25.87)
+[14:45:09] queries used: 70/70 (all)
+[14:45:10] mAP: {'easy': np.float64(81.23), 'medium': np.float64(61.44), 'hard': np.float64(32.48)}

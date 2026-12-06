@@ -1,0 +1,36 @@
+{
+  "mAP": {
+    "easy": 4.39,
+    "medium": 5.53,
+    "hard": 2.12
+  },
+  "config": {
+    "dataset": "roxford5k",
+    "data_root": "data",
+    "distractors": true,
+    "results_root": "results/runs",
+    "run_id": "lsh512_csls_roxford5k",
+    "index": "lsh",
+    "nbits": 512,
+    "probe": null,
+    "hnsw_m": 32,
+    "ann_topk": 3000,
+    "aggregation": "csls",
+    "beta": 1.0,
+    "support_topk": 2,
+    "csls_lam": 0.5,
+    "csls_k": 10,
+    "csls_probe": 8192,
+    "df_floor": 3,
+    "k_codebook": 1024,
+    "whole_image": false,
+    "dump_topk": 0,
+    "query_indices": "all",
+    "protocols": [
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "seed": 13
+  }
+}

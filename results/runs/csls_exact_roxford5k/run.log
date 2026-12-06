@@ -1,0 +1,7 @@
+[14:22:18] run csls_exact_roxford5k: dataset=roxford5k_dist db=14993 index=flat aggregation=csls
+[14:22:23] regions: 464733, dim 2048, queries 70
+[14:22:23] loading cached hubness data/cache/roxford5k_dist/hubness.npz
+[14:22:23] csls: lambda=0.5 k=10 shift mean 0.280
+[14:22:26] exact search+aggregation: 2.9s
+[14:22:26] queries used: 70/70 (all)
+[14:22:26] mAP: {'easy': np.float64(46.17), 'medium': np.float64(31.38), 'hard': np.float64(6.55)}

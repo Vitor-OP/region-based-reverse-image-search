@@ -1,0 +1,5 @@
+[15:43:55] run tune_par_max: dataset=rparis6k db=6322 index=flat aggregation=max
+[15:44:02] regions: 195978, dim 2048, queries 70
+[15:44:04] exact search+aggregation: 1.9s
+[15:44:04] queries used: 35/70 (0-34)
+[15:44:04] mAP: {'easy': np.float64(91.84), 'medium': np.float64(71.48), 'hard': np.float64(37.12)}

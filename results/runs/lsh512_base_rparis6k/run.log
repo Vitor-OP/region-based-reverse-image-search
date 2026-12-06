@@ -1,0 +1,6 @@
+[14:34:24] run lsh512_base_rparis6k: dataset=rparis6k_dist db=16322 index=lsh aggregation=max
+[14:34:30] regions: 505978, dim 2048, queries 70
+[14:34:36] lsh built: 505978 vecs in 5.4s (faiss add 5.3s)
+[14:34:36] ANN queries: mean 2.83 ms (median 2.86, max 6.68)
+[14:34:36] queries used: 70/70 (all)
+[14:34:36] mAP: {'easy': np.float64(12.26), 'medium': np.float64(18.04), 'hard': np.float64(9.6)}

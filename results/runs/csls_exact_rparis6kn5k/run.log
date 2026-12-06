@@ -1,0 +1,7 @@
+[14:22:00] run csls_exact_rparis6kn5k: dataset=rparis6k db=6322 index=flat aggregation=csls
+[14:22:02] regions: 195978, dim 2048, queries 70
+[14:22:02] loading cached hubness data/cache/rparis6k/hubness.npz
+[14:22:02] csls: lambda=0.5 k=10 shift mean 0.304
+[14:22:04] exact search+aggregation: 1.2s
+[14:22:04] queries used: 70/70 (all)
+[14:22:04] mAP: {'easy': np.float64(82.98), 'medium': np.float64(67.58), 'hard': np.float64(40.34)}

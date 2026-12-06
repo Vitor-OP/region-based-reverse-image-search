@@ -1,0 +1,27 @@
+{
+  "dataset": "roxford5k",
+  "data_root": "data",
+  "distractors": false,
+  "results_root": "results/runs",
+  "run_id": "tune_support2",
+  "index": "flat",
+  "nbits": 512,
+  "probe": null,
+  "hnsw_m": 32,
+  "ann_topk": 500,
+  "aggregation": "support",
+  "beta": 1.0,
+  "support_topk": 2,
+  "df_floor": 3,
+  "k_codebook": 1024,
+  "whole_image": false,
+  "dump_topk": 0,
+  "query_indices": "0-34",
+  "protocols": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "seed": 13,
+  "created_utc": "2026-11-25T17:59:34Z"
+}

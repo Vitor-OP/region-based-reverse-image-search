@@ -1,0 +1,7 @@
+[14:55:34] run slice_idf1.0_roxford: dataset=roxford5k db=4993 index=flat aggregation=idf
+[14:55:39] regions: 154733, dim 2048, queries 70
+[14:55:39] loading idf state data/cache/roxford5k/idf.npz
+[14:55:39] idf: n_images=4993 beta=1.0 weight range [3.13, 8.13]
+[14:55:40] exact search+aggregation: 1.4s
+[14:55:40] queries used: 70/70 (all)
+[14:55:40] mAP: {'easy': np.float64(24.05), 'medium': np.float64(23.7), 'hard': np.float64(10.43)}

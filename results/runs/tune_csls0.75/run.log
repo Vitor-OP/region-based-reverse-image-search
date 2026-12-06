@@ -1,0 +1,7 @@
+[15:04:25] run tune_csls0.75: dataset=roxford5k db=4993 index=flat aggregation=csls
+[15:04:31] regions: 154733, dim 2048, queries 70
+[15:04:31] computing region hubness on the fly
+[15:05:02] csls: lambda=0.75 k=10 shift mean 0.451
+[15:05:04] exact search+aggregation: 1.7s
+[15:05:04] queries used: 35/70 (0-34)
+[15:05:04] mAP: {'easy': np.float64(55.65), 'medium': np.float64(36.82), 'hard': np.float64(6.25)}

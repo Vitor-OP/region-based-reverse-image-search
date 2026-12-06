@@ -1,0 +1,30 @@
+{
+  "dataset": "roxford5k",
+  "data_root": "data",
+  "distractors": false,
+  "results_root": "results/runs",
+  "run_id": "tune_csls1.5",
+  "index": "flat",
+  "nbits": 512,
+  "probe": null,
+  "hnsw_m": 32,
+  "ann_topk": 500,
+  "aggregation": "csls",
+  "beta": 1.0,
+  "support_topk": 2,
+  "csls_lam": 1.5,
+  "csls_k": 10,
+  "csls_probe": 8192,
+  "df_floor": 3,
+  "k_codebook": 1024,
+  "whole_image": false,
+  "dump_topk": 0,
+  "query_indices": "0-34",
+  "protocols": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "seed": 13,
+  "created_utc": "2026-11-25T18:05:55Z"
+}

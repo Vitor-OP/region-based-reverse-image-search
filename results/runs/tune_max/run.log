@@ -1,0 +1,5 @@
+[15:00:44] run tune_max: dataset=roxford5k db=4993 index=flat aggregation=max
+[15:00:49] regions: 154733, dim 2048, queries 70
+[15:00:50] exact search+aggregation: 1.4s
+[15:00:50] queries used: 35/70 (0-34)
+[15:00:50] mAP: {'easy': np.float64(49.56), 'medium': np.float64(33.04), 'hard': np.float64(3.38)}

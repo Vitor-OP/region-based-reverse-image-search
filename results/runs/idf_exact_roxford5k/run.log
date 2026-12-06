@@ -1,0 +1,7 @@
+[14:22:28] run idf_exact_roxford5k: dataset=roxford5k_dist db=14993 index=flat aggregation=idf
+[14:22:34] regions: 464733, dim 2048, queries 70
+[14:22:34] loading idf state data/cache/roxford5k_dist/idf.npz
+[14:22:34] idf: n_images=14993 beta=0.5 weight range [1.89, 3.00]
+[14:22:37] exact search+aggregation: 2.9s
+[14:22:37] queries used: 70/70 (all)
+[14:22:37] mAP: {'easy': np.float64(36.87), 'medium': np.float64(25.8), 'hard': np.float64(5.49)}

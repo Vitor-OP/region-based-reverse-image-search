@@ -1,0 +1,5 @@
+[14:22:06] run base_exact_roxford5k: dataset=roxford5k_dist db=14993 index=flat aggregation=max
+[14:22:13] regions: 464733, dim 2048, queries 70
+[14:22:16] exact search+aggregation: 2.8s
+[14:22:16] queries used: 70/70 (all)
+[14:22:16] mAP: {'easy': np.float64(41.6), 'medium': np.float64(29.52), 'hard': np.float64(7.51)}

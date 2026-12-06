@@ -1,0 +1,7 @@
+[14:23:32] run idf_exact_rparis6k: dataset=rparis6k_dist db=16322 index=flat aggregation=idf
+[14:23:38] regions: 505978, dim 2048, queries 70
+[14:23:38] loading idf state data/cache/rparis6k_dist/idf.npz
+[14:23:38] idf: n_images=16322 beta=0.5 weight range [1.91, 2.98]
+[14:23:41] exact search+aggregation: 3.1s
+[14:23:41] queries used: 70/70 (all)
+[14:23:41] mAP: {'easy': np.float64(82.66), 'medium': np.float64(65.91), 'hard': np.float64(38.74)}

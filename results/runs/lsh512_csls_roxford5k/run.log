@@ -1,0 +1,8 @@
+[14:24:32] run lsh512_csls_roxford5k: dataset=roxford5k_dist db=14993 index=lsh aggregation=csls
+[14:24:38] regions: 464733, dim 2048, queries 70
+[14:24:38] loading cached hubness data/cache/roxford5k_dist/hubness.npz
+[14:24:38] csls: lambda=0.5 k=10 shift mean 0.280
+[14:24:45] lsh built: 464733 vecs in 6.5s (faiss add 6.4s)
+[14:24:45] ANN queries: mean 2.75 ms (median 2.72, max 5.32)
+[14:24:45] queries used: 70/70 (all)
+[14:24:45] mAP: {'easy': np.float64(4.39), 'medium': np.float64(5.53), 'hard': np.float64(2.12)}

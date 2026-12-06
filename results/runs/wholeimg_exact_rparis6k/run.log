@@ -1,0 +1,6 @@
+[14:24:06] run wholeimg_exact_rparis6k: dataset=rparis6k_dist db=16322 index=flat aggregation=max
+[14:24:12] regions: 505978, dim 2048, queries 70
+[14:24:12] whole-image ablation: 34523 descriptors
+[14:24:12] exact search+aggregation: 0.3s
+[14:24:12] queries used: 70/70 (all)
+[14:24:12] mAP: {'easy': np.float64(74.03), 'medium': np.float64(57.17), 'hard': np.float64(29.92)}

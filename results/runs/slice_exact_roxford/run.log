@@ -1,0 +1,5 @@
+[13:29:02] run slice_exact_roxford: dataset=roxford5k db=4993 index=flat aggregation=max
+[13:29:05] regions: 154733, dim 2048, queries 70
+[13:29:06] exact search+aggregation: 1.0s
+[13:29:06] queries used: 70/70 (all)
+[13:29:06] mAP: {'easy': np.float64(45.3), 'medium': np.float64(32.76), 'hard': np.float64(9.84)}

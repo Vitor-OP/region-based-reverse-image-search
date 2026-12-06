@@ -1,0 +1,6 @@
+[14:49:53] run slice_hnswhi_roxford: dataset=roxford5k db=4993 index=hnsw aggregation=max
+[14:49:59] regions: 154733, dim 2048, queries 70
+[14:52:39] hnsw built: 154733 vecs in 153.4s (faiss add 153.4s)
+[14:52:39] ANN queries: mean 3.66 ms (median 3.57, max 11.00)
+[14:52:39] queries used: 70/70 (all)
+[14:52:39] mAP: {'easy': np.float64(44.85), 'medium': np.float64(31.78), 'hard': np.float64(8.97)}

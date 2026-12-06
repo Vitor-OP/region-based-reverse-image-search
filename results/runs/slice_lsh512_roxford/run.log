@@ -1,0 +1,6 @@
+[14:44:25] run slice_lsh512_roxford: dataset=roxford5k db=4993 index=lsh aggregation=max
+[14:44:32] regions: 154733, dim 2048, queries 70
+[14:44:56] lsh built: 154733 vecs in 22.7s (faiss add 5.3s)
+[14:45:01] ANN queries: mean 62.89 ms (median 57.84, max 147.84)
+[14:45:01] queries used: 70/70 (all)
+[14:45:01] mAP: {'easy': np.float64(10.57), 'medium': np.float64(10.11), 'hard': np.float64(3.1)}

@@ -1,0 +1,5 @@
+[14:21:54] run base_exact_rparis6kn5k: dataset=rparis6k db=6322 index=flat aggregation=max
+[14:21:56] regions: 195978, dim 2048, queries 70
+[14:21:57] exact search+aggregation: 1.2s
+[14:21:57] queries used: 70/70 (all)
+[14:21:58] mAP: {'easy': np.float64(83.46), 'medium': np.float64(67.96), 'hard': np.float64(40.97)}

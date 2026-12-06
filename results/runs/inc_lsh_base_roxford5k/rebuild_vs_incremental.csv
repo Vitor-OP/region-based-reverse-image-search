@@ -1,0 +1,2 @@
+index,n_regions,incremental_total_seconds,rebuild_from_scratch_seconds,ratio_rebuild_incremental
+lsh,464733,5.94,4.31,0.73

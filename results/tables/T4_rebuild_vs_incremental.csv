@@ -1,0 +1,3 @@
+run,index,n_regions,incremental_total_seconds,rebuild_from_scratch_seconds,ratio_rebuild_incremental
+inc_lsh_base_roxford5k,lsh,464733,5.94,4.31,0.73
+inc_lsh_csls_roxford5k,lsh,464733,4.65,4.16,0.89

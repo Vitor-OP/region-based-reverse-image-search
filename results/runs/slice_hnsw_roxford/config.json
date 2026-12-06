@@ -1,0 +1,26 @@
+{
+  "dataset": "roxford5k",
+  "data_root": "data",
+  "distractors": false,
+  "results_root": "results/runs",
+  "run_id": "slice_hnsw_roxford",
+  "index": "hnsw",
+  "nbits": 512,
+  "probe": null,
+  "hnsw_m": 32,
+  "ann_topk": 1000,
+  "aggregation": "max",
+  "beta": 1.0,
+  "df_floor": 3,
+  "k_codebook": 1024,
+  "whole_image": false,
+  "dump_topk": 0,
+  "query_indices": "all",
+  "protocols": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "seed": 13,
+  "created_utc": "2026-11-25T17:46:22Z"
+}

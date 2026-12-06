@@ -1,0 +1,5 @@
+[14:22:39] run support2_exact_roxford5k: dataset=roxford5k_dist db=14993 index=flat aggregation=support
+[14:22:45] regions: 464733, dim 2048, queries 70
+[14:22:59] exact search+aggregation: 14.8s
+[14:22:59] queries used: 70/70 (all)
+[14:22:59] mAP: {'easy': np.float64(38.91), 'medium': np.float64(28.12), 'hard': np.float64(7.19)}
