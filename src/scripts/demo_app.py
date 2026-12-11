@@ -18,6 +18,10 @@ If the query comes from a database image (random-sample button), that image
 is excluded from the results (it would trivially rank 1st) and tagged as the
 query source instead.
 
+The *Save F7 report figure* button renders the current image + selection as
+the report's F7 figure (make_demo_figure.make_figure) and saves it under
+results/figures/F7_demo_search_custom.png.
+
 Visualization tabs (all on real indexed data, except the LSH toy plane):
 
   - Search:      the original query UI (above)
@@ -41,12 +45,14 @@ import time
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from rris.datasets.roxford_rparis import load_revisited  # noqa: E402
 from rris.features.extract import ResNet50Extractor  # noqa: E402
 from rris.query import pipeline as pl  # noqa: E402
 from rris.regions.store import RegionStore  # noqa: E402
 from rris.seed import set_global_seed  # noqa: E402
+from make_demo_figure import make_figure  # noqa: E402
 
 import plotly.graph_objects as go  # noqa: E402
 from plotly.subplots import make_subplots  # noqa: E402
@@ -388,6 +394,8 @@ def main():
     rng = np.random.RandomState(args.seed)
     results_root = os.path.join(os.path.dirname(__file__), "..", "..",
                                 "results", "runs", "inc_lsh_base_roxford5k")
+    figures_dir = os.path.join(os.path.dirname(__file__), "..", "..",
+                               "results", "figures")
 
     print(">> precomputing visualization assets...", flush=True)
     t0 = time.time()
@@ -402,15 +410,15 @@ def main():
         return ({"image": engine.image(idx), "boxes": []}, idx)
 
     def _crop_from(value):
-        """Returns (crop_rgb, note) from an annotator value dict."""
+        """Returns (crop_rgb, note, box) from an annotator value dict."""
         if value is None or value.get("image") is None:
-            return None, "Load an image first (upload or Random button)."
+            return None, "Load an image first (upload or Random button).", None
         img = value["image"]
         if isinstance(img, np.ndarray) and img.ndim == 3 and img.shape[2] == 4:
             img = img[:, :, :3]
         boxes = value.get("boxes") or []
         if not boxes:
-            return None, "Drag with the mouse to draw a selection rectangle."
+            return None, "Drag with the mouse to draw a selection rectangle.", None
         b = boxes[-1]  # single_box=True keeps exactly one anyway
         h, w = img.shape[:2]
         x0 = max(0, min(int(b["xmin"]), w - 2))
@@ -418,11 +426,11 @@ def main():
         x1 = max(x0 + 2, min(int(b["xmax"]), w))
         y1 = max(y0 + 2, min(int(b["ymax"]), h))
         if x1 - x0 < 8 or y1 - y0 < 8:
-            return None, "Selection too small - draw a larger rectangle."
-        return img[y0:y1, x0:x1], None
+            return None, "Selection too small - draw a larger rectangle.", None
+        return img[y0:y1, x0:x1], None, (x0, y0, x1, y1)
 
     def run_search(value, src_idx):
-        crop, err = _crop_from(value)
+        crop, err, _box = _crop_from(value)
         if err:
             return (None, None, None, None, err, None, None,
                     gr.Dropdown(label="result image (from the last search)"))
@@ -447,6 +455,30 @@ def main():
                 _gallery_items(engine, hits["max"], "max"),
                 _gallery_items(engine, hits["whole"], "whole"),
                 note, q.tolist(), hits, dd)
+
+    def save_f7(value, src_idx):
+        """Save F7-style report figure for the current image + selection."""
+        from PIL import Image
+        crop, err, box = _crop_from(value)
+        if err:
+            return None, err
+        img = value["image"]
+        if isinstance(img, np.ndarray) and img.ndim == 3 and img.shape[2] == 4:
+            img = img[:, :, :3]
+        src = int(src_idx) if src_idx is not None else None
+        q = engine.describe(crop)
+        hits = engine.search(q, exclude_idx=src)
+        out = os.path.join(figures_dir, "F7_demo_search_custom.png")
+        db_label = (args.dataset +
+                    (" + distractors" if args.distractors else ""))
+        make_figure(engine, img, box, hits, out, topk=4, src_idx=src,
+                    db_label=db_label,
+                    suptitle=("Demo app, Search tab (live selection): the crop "
+                              "is searched against the region index"))
+        md = (f"Saved **{os.path.relpath(out, os.getcwd())}** — same layout "
+              f"as the report's F7 figure, built from the image and "
+              f"rectangle currently selected above.")
+        return Image.open(out), md
 
     # ---- tab handlers ----
     def show_agg(q, img_idx, lam, hits):
@@ -494,6 +526,12 @@ def main():
                             btn_search = gr.Button("Search region", variant="primary")
                         query_view = gr.Image(label="Query region (as searched)")
                         note = gr.Markdown()
+                        with gr.Row():
+                            btn_f7 = gr.Button(
+                                "Save F7 report figure (current image + selection)")
+                        fig_view = gr.Image(
+                            label="F7-style report figure (saved under results/figures)")
+                        fig_md = gr.Markdown()
                     with gr.Column(scale=2):
                         gal_csls = gr.Gallery(label="CSLS aggregation (improvement)",
                                               columns=4, height=300, object_fit="contain")
@@ -503,6 +541,8 @@ def main():
                                                columns=4, height=300, object_fit="contain")
                 btn_sample.click(random_sample, inputs=[state],
                                  outputs=[editor, state])
+                btn_f7.click(save_f7, inputs=[editor, state],
+                             outputs=[fig_view, fig_md])
             # ---------------- Regions ----------------
             with gr.Tab("Regions (Selective Search)"):
                 gr.Markdown(

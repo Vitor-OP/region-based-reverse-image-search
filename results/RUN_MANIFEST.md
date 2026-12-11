@@ -19,6 +19,7 @@ search unless stated.
 | `figures/F4_rebuild_vs_incremental.png` | `inc_*` runs | cost comparison bars |
 | `figures/F5_qualitative_retrieval.png` | `retrievals.csv` in `base_exact_roxford5k`, `csls_exact_roxford5k` | query crop, top-3 retrievals, baseline vs improvement, GT tags (src/scripts/make_qualitative_figure.py) |
 | `figures/F6_csls_lambda_tuning.png` | `tune_*` runs | λ selection on the tuning halves (queries 0-34), both datasets |
+| `figures/F7_demo_search.png` | prebuilt caches only (`cache/roxford5k_dist`) | one demo interaction rendered headlessly: selection crop, top-4 per configuration, winner boxes (src/scripts/make_demo_figure.py) |
 
 Run naming convention:
 `<method>_<index>[_<params>]_<dataset>` — e.g. `csls_exact_roxford5k`

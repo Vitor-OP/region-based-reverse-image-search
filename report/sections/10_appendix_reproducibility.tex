@@ -11,13 +11,14 @@ src/rris/             library: datasets, regions, features, index, query, eval
 src/scripts/          download_data, build_regions, extract_features,
                       build_hubness, build_idf, run_baseline,
                       run_incremental, run_mast3r_micro, run_all.sh,
-                      make_tables, make_figures, demo_app
+                      make_tables, make_figures, demo_app,
+                      make_demo_figure
 results/tables/       T1_benchmark_metrics.csv
                       T2_medium_protocol_comparison.csv
                       T3_incremental_cost.csv, T3_incremental_eval.csv
                       T4_rebuild_vs_incremental.csv
                       T5_mast3r_local.csv
-results/figures/      F1--F6, one PNG per figure in this report
+results/figures/      F1--F7, one PNG per figure in this report
 results/RUN_MANIFEST.md  maps each table/figure to the runs that produced it
 requirements.txt      fully pinned dependencies
 \end{lstlisting}
@@ -38,6 +39,7 @@ done
 bash src/scripts/run_all.sh               # full experiment matrix
 python src/scripts/make_tables.py          # regenerates T1--T5
 python src/scripts/make_figures.py        # regenerates F1--F6
+python src/scripts/make_demo_figure.py   # regenerates F7 (the demo example)
 \end{lstlisting}
 
 All randomness is seeded (proposal selection, anchor sampling, incremental splits). Feature extraction is sharded and resumable; the incremental simulation and rebuild comparison restart safely. This report was generated with the dependency versions pinned in \texttt{requirements.txt}, notably PyTorch 2.11.0+cu128 (Blackwell GPU), FAISS-CUDA 1.16, torchvision 0.26.
@@ -45,3 +47,10 @@ All randomness is seeded (proposal selection, anchor sampling, incremental split
 \subsection*{Interactive demo}
 
 The repository ships a Gradio web application (\texttt{demo\_app.py}) that exposes the POC as an interactive tool: the user loads a database image or uploads any photo, \emph{click-drags a rectangular region} directly over the picture (a single selection; a new drag replaces it), and the app runs the region search live, displaying three rankings side by side — the CSLS improvement, the max baseline, and the whole-image ablation — with the query crop preview and measured search time. The demo requires only the prebuilt caches; it starts in $\sim$8\,s and answers a region query in $\sim$270\,ms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{F7_demo_search.png}
+\caption{The demo's Search tab rendered as a report figure (regenerated headlessly by \texttt{make\_demo\_figure.py}). One selection rectangle ($\sim$20\% of the image) is drawn on a database photo of the Radcliffe Camera; the crop is searched against the region index and the source image is excluded from the results. The whole-image ablation retrieves unrelated distractor photos, while the region index — under both aggregations — retrieves other Radcliffe Camera photographs; the red box on each hit is the region that won the aggregation vote, showing \emph{what} matched the query crop.}
+\label{fig:demo}
+\end{figure}
